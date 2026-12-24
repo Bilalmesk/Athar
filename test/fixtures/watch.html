@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Watch Test Show | Netflix</title>
+<style>
+  body { background:#000; color:#eee; margin:0; font-family: sans-serif; }
+  #player { padding: 12px; }
+  [data-uia="video-title"] h4 { margin: 6px 0; font-size: 16px; }
+  [data-uia="video-title"] span { margin-right: 6px; }
+  video { width: 640px; height: 360px; background:#111; display:block; }
+</style>
+</head>
+<body>
+<div id="player">
+  <div data-uia="video-title"><h4><span id="showName">Test Show</span><span id="epLabel">E4 The Episode</span></h4></div>
+  <video id="v" src="/media/clip.webm" preload="auto" playsinline controls></video>
+</div>
+<script>
+  // ---------------------------------------------------------------------
+  // A stand-in for a Netflix watch page. It reproduces the three things
+  // Athar actually touches: the player API shape, the header that carries
+  // the show and episode names, and a per-account resume that behaves like
+  // Netflix's own (each account remembers only its own position).
+  // ---------------------------------------------------------------------
+  const params = new URLSearchParams(location.search);
+  const account = params.get('account') || 'bilal';
+  const epNumber = Number(params.get('ep') || 4);
+  const video = document.getElementById('v');
+
+  window.__nf = {
+    movieId: (location.pathname.match(/\/watch\/(\d+)/) || [])[1] || '',
+    hasSession: true,
+    showTitle: 'Test Show',
+    season: 3,
+    episode: epNumber,
+    seeks: []
+  };
+  window.__nfReady = false;
+  document.getElementById('epLabel').textContent = 'E' + epNumber + ' The Episode';
+
+  function progressKey() { return 'nf-progress:' + account + ':' + window.__nf.movieId; }
+
+  video.addEventListener('loadedmetadata', function () {
+    const p = Number(localStorage.getItem(progressKey()) || 0);
+    if (p > 0) video.currentTime = p;   // this account's own resume, as Netflix does it
+    window.__nfInitialTime = video.currentTime;
+    window.__nfReady = true;
+  });
+
+  video.addEventListener('timeupdate', function () {
+    if (video.currentTime > 1) localStorage.setItem(progressKey(), String(Math.floor(video.currentTime)));
+  });
+
+  const session = {
+    getMovieId: function () { return window.__nf.movieId; },
+    getCurrentTime: function () { return Math.round(video.currentTime * 1000); },
+    seek: function (ms) {
+      window.__nf.seeks.push(ms);
+      video.currentTime = ms / 1000;
+      video.dispatchEvent(new Event('seeked'));
+    },
+    isPaused: function () { return video.paused; }
+  };
+
+  window.netflix = {
+    appContext: {
+      state: {
+        playerApp: {
+          getAPI: function () {
+            return {
+              videoPlayer: {
+                getAllPlayerSessionIds: function () {
+                  return window.__nf.hasSession ? ['watch-1'] : [];
+                },
+                getVideoPlayerBySessionId: function (id) {
+                  return (window.__nf.hasSession && id === 'watch-1') ? session : null;
+                }
+              },
+              getVideoMetadataByVideoId: function () {
+                return {
+                  getCurrentVideo: function () {
+                    return {
+                      getTitle: function () { return window.__nf.showTitle; },
+                      isEpisodic: function () { return true; },
+                      getSeason: function () { return { _season: { seq: window.__nf.season } }; },
+                      getEpisodeNumber: function () { return window.__nf.episode; }
+                    };
+                  }
+                };
+              }
+            };
+          }
+        }
+      }
+    }
+  };
+
+  // Test helpers.
+  window.__nfPlay = function () { video.muted = true; return video.play(); };
+  window.__nfTime = function () { return video.currentTime; };
+  window.__nfSeekCount = function () { return window.__nf.seeks.length; };
+</script>
+</body>
+</html>

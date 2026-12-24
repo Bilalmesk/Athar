@@ -1,0 +1,14 @@
+{
+  "name": "athar",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Remembers where you are in a Netflix show, per episode, in this browser.",
+  "scripts": {
+    "test": "node --test test/unit.test.js && xvfb-run -a node test/browser.test.js",
+    "test:unit": "node --test test/unit.test.js",
+    "test:browser": "xvfb-run -a node test/browser.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.57.0"
+  }
+}

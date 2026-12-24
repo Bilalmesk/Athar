@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- A stand-in for a Prime Video episode page. Prime has no player API to ask,
+     so Athar reads the identity from the page title and the ASIN in the URL. -->
+<title>Watch Test Show Season 3 Episode 4 | Prime Video</title>
+<style>body{background:#0f171e;color:#eee;font-family:sans-serif;margin:0;padding:12px} video{width:640px;height:360px;background:#111;display:block}</style>
+</head>
+<body>
+<h1>Test Show</h1>
+<p>S3 E4 The Episode</p>
+<video id="pv" src="/media/clip.webm" preload="auto" playsinline controls></video>
+<script>
+  const v = document.getElementById('pv');
+  window.__pvReady = false;
+  window.__pvInitialTime = 0;
+  v.addEventListener('loadedmetadata', function () {
+    window.__pvInitialTime = v.currentTime;
+    window.__pvReady = true;
+  });
+  window.__pvTime = function () { return v.currentTime; };
+</script>
+</body>
+</html>

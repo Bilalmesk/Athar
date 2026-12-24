@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Athar</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d0d0d;
+    --card: #171717;
+    --card-2: #1f1f1f;
+    --line: #272727;
+    --ink: #f4f4f4;
+    --muted: #9a9a9a;
+    --dim: #6f6f6f;
+    --accent: #e50914;
+    --ok: #35c46a;
+    --warn: #e0a800;
+    --bad: #e0245e;
+    --nf: #e50914;
+    --pv: #00a8e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto; width: 100%; min-width: 360px; max-width: 420px; max-height: 600px; overflow-y: auto;
+    background: var(--bg); color: var(--ink);
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #2c2c2c; border-radius: 4px; }
+
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; }
+  header img { width: 26px; height: 26px; border-radius: 7px; }
+  .brand { flex: 1 1 auto; min-width: 0; }
+  .brand b { display: block; font-size: 15px; letter-spacing: .01em; }
+  .brand span { display: block; color: var(--muted); font-size: 11px; }
+  .ver {
+    font-size: 10px; color: var(--dim); border: 1px solid var(--line);
+    border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+  }
+
+  .status { margin: 0 16px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .status .row { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(53,196,106,.15); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+  .dot.idle { background: #555; }
+  .status b { font-size: 12.5px; font-weight: 600; }
+  .status .hint { color: var(--muted); font-size: 11px; margin-top: 5px; }
+  .status .meta { color: var(--dim); font-size: 10.5px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 16px 12px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+  .stat span { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; margin-top: 1px; }
+
+  .filters { display: flex; gap: 6px; padding: 0 16px 10px; }
+  .filters button {
+    font: inherit; font-size: 11px; color: var(--muted); background: var(--card);
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; cursor: pointer;
+  }
+  .filters button[aria-pressed="true"] { color: #fff; background: #2a2a2a; border-color: #3a3a3a; }
+
+  .list { padding: 0 16px 4px; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px 10px; }
+  .card .top { display: flex; align-items: baseline; gap: 8px; }
+  .card .show { flex: 1 1 auto; font-size: 13.5px; font-weight: 650; letter-spacing: -.005em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .badge {
+    font-size: 10px; font-weight: 600; letter-spacing: .04em; color: #d8d8d8;
+    background: var(--card-2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; white-space: nowrap;
+  }
+  .card .ep { color: var(--muted); font-size: 11.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track { height: 4px; border-radius: 2px; background: #2b2b2b; margin: 9px 0 8px; overflow: hidden; }
+  .fill { height: 100%; background: var(--accent); border-radius: 2px; }
+  .svcs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .svc { display: inline-flex; align-items: center; gap: 6px; background: var(--card-2);
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px 3px 7px; font-size: 11px; }
+  .svc i { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+  .svc.netflix i { background: var(--nf); }
+  .svc.prime i { background: var(--pv); }
+  .svc b { font-weight: 600; }
+  .svc span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .card .actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .card .actions a, .card .actions button {
+    font: inherit; font-size: 11px; border-radius: 7px; padding: 4px 10px; cursor: pointer; text-decoration: none;
+    border: 1px solid var(--line); color: #dcdcdc; background: #232323;
+  }
+  .card .actions a { color: #fff; background: #2c2c2c; border-color: #3a3a3a; }
+  .card .actions a:hover, .card .actions button:hover { filter: brightness(1.25); }
+  .card .actions .spacer { flex: 1 1 auto; }
+
+  .empty { color: var(--muted); font-size: 12px; text-align: center; padding: 22px 10px; }
+  footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 14px; color: var(--dim); font-size: 10.5px; }
+  footer button { font: inherit; font-size: 10.5px; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 0; }
+  footer button:hover { color: #fff; }
+</style>
+</head>
+<body>
+  <header>
+    <img src="../icons/icon48.png" alt="">
+    <div class="brand">
+      <b>Athar</b>
+      <span>your place, not your account</span>
+    </div>
+    <div class="ver" id="version">v</div>
+  </header>
+
+  <div class="status">
+    <div class="row">
+      <div class="dot idle" id="dot"></div>
+      <b id="state">Checking...</b>
+    </div>
+    <div class="hint" id="stateHint"></div>
+    <div class="meta" id="stateMeta"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="statShows">0</b><span>shows</span></div>
+    <div class="stat"><b id="statEpisodes">0</b><span>episodes</span></div>
+    <div class="stat"><b id="statFinished">0</b><span>finished</span></div>
+  </div>
+
+  <div class="filters">
+    <button id="fAll" aria-pressed="true">All</button>
+    <button id="fSeries" aria-pressed="false">Series</button>
+    <button id="fFilms" aria-pressed="false">Films</button>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <footer>
+    <span id="count"></span>
+    <button id="clear">Forget everything</button>
+  </footer>
+
+  <script src="policy.js"></script>
+  <script src="services.js"></script>
+  <script src="store.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

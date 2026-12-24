@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0d0f">
+<meta name="description" content="Athar remembers where you stopped watching, per episode, in your own browser, so changing Netflix account or moving to Prime Video does not lose your place.">
+<meta property="og:title" content="Athar — your place, not your account">
+<meta property="og:description" content="A browser extension that keeps your place in a show per episode, in your browser, so an account swap or a move to another service does not lose it.">
+<title>Athar — your place, not your account</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e8b26a'/%3E%3Ctext x='32' y='45' font-family='system-ui,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23241a0d'%3EA%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #0c0d0f;
+    --ink-2: #101216;
+    --surface: #15181d;
+    --surface-2: #1b1f25;
+    --line: #272c33;
+    --text: #f2eee7;
+    --muted: #a8a49b;
+    --muted-2: #d6d1c8;
+    --amber: #e8b26a;
+    --amber-soft: #f7dcb4;
+    --dark-on-amber: #241a0d;
+    --radius: 18px;
+    --wrap: 1060px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body {
+    margin: 0; background: var(--ink); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(60rem 32rem at 78% -8%, #e8b26a14, transparent 70%),
+      radial-gradient(48rem 30rem at 6% 12%, #7fb3a50f, transparent 70%);
+  }
+  main, header, footer { position: relative; z-index: 1; }
+  img { max-inline-size: 100%; display: block; block-size: auto; }
+  a { color: var(--amber-soft); text-underline-offset: .18em; }
+  a:hover { color: var(--text); }
+  p, h1, h2, h3, figure { margin: 0; }
+  .wrap { width: min(var(--wrap), 100% - 2.5rem); margin-inline: auto; }
+  .skip { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; transform: translateY(-160%); z-index: 5; background: var(--amber); color: var(--dark-on-amber); padding: .45rem .9rem; border-radius: 6px; }
+  .skip:focus { transform: none; }
+  .top { position: sticky; inset-block-start: 0; z-index: 4; background: #0c0d0ff2; border-block-end: 1px solid var(--line); backdrop-filter: blur(8px); }
+  .nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 64px; }
+  .wordmark { display: inline-flex; align-items: center; gap: .55rem; color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; }
+  .mark { display: inline-grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: 9px; background: var(--amber); color: var(--dark-on-amber); font-weight: 800; font-size: .95rem; }
+  .wordmark .ar { color: var(--muted); font-weight: 500; font-size: .95rem; }
+  .nav-links { display: flex; align-items: center; gap: clamp(.7rem, 2.4vw, 1.6rem); }
+  .nav-links a { color: var(--muted-2); text-decoration: none; font-size: .9rem; }
+  .nav-links a:hover { color: var(--text); text-decoration: underline; }
+  .nav-links .gh { color: var(--amber); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: clamp(2rem, 4.5vw, 3.4rem); align-items: center; padding-block: clamp(2.6rem, 7vw, 5.2rem) clamp(2.4rem, 6vw, 4.4rem); }
+  .eyebrow { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--amber); display: flex; align-items: center; gap: .5rem; }
+  .eyebrow::before { content: ""; inline-size: 1.6rem; block-size: 1px; background: var(--amber); opacity: .7; }
+  h1 { margin-block: .9rem; font-size: clamp(2.3rem, 4.6vw, 3.9rem); line-height: 1.03; letter-spacing: -.045em; text-wrap: balance; font-weight: 750; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lead { color: var(--muted-2); font-size: clamp(1rem, 1.5vw, 1.13rem); max-inline-size: 46ch; }
+  .meta { margin-block-start: 1.2rem; font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .35rem .55rem; align-items: center; }
+  .meta b { color: var(--muted-2); font-weight: 600; }
+  .meta .sep { color: #4a5058; }
+  .actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-block-start: 1.4rem; }
+  .button { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .7rem 1rem; border-radius: 10px; font-size: .92rem; font-weight: 650; text-decoration: none; }
+  .button.primary { background: var(--amber); color: var(--dark-on-amber); }
+  .button.primary:hover { background: var(--amber-soft); color: var(--dark-on-amber); }
+  .button.quiet { border: 1px solid var(--line); color: var(--text); }
+  .button.quiet:hover { background: var(--surface-2); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+  /* Screenshots */
+  .shots { display: grid; gap: .75rem; }
+  .hero-shot { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #000; box-shadow: 0 24px 60px #00000066; }
+  .hero-shot img { inline-size: 100%; display: block; }
+  .popup-shot { max-inline-size: 330px; }
+  .caption { font-size: .76rem; color: var(--muted); line-height: 1.55; }
+  .caption b { color: var(--muted-2); font-weight: 650; }
+  .shot { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #000; }
+  .shot img { inline-size: 100%; display: block; }
+  .shot figcaption { padding: .7rem .85rem; font-size: .77rem; line-height: 1.55; color: var(--muted); background: var(--surface); border-block-start: 1px solid var(--line); }
+  .shot figcaption b { color: var(--muted-2); font-weight: 650; }
+  .evidence { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 1.4rem; margin-block-start: 1.5rem; align-items: center; }
+  .minihead { font-size: 1.06rem; letter-spacing: -.01em; margin-block-end: .45rem; }
+  .wide { margin-block-start: 1.1rem; }
+
+  .section { padding-block: clamp(2.6rem, 6vw, 4.8rem); border-block-start: 1px solid var(--line); }
+  .section-head { max-inline-size: 64ch; }
+  h2 { font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.1; letter-spacing: -.035em; margin-block: .55rem .6rem; text-wrap: balance; }
+  .section-head p { color: var(--muted-2); }
+  .grid { display: grid; gap: .7rem; margin-block-start: 1.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 1.1rem; display: flex; flex-direction: column; gap: .4rem; }
+  .card .n { font-family: ui-monospace, Menlo, monospace; font-size: .68rem; color: var(--amber); letter-spacing: .1em; }
+  .card h3 { font-size: 1.02rem; line-height: 1.3; letter-spacing: -.01em; }
+  .card p { color: var(--muted); font-size: .9rem; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: clamp(1.4rem, 4vw, 3rem); align-items: start; }
+  .steps { counter-reset: s; list-style: none; margin: 1.4rem 0 0; padding: 0; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0 .7rem; margin-block: .95rem; }
+  .steps li::before { content: counter(s, decimal-leading-zero); grid-row: span 2; color: var(--amber); font-family: ui-monospace, Menlo, monospace; font-size: .76rem; padding-block-start: .18rem; }
+  .steps li b { font-weight: 650; }
+  .steps li p { grid-column: 2; color: var(--muted); font-size: .9rem; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .84em; background: #1c2127; border: 1px solid #2b313a; border-radius: 5px; padding: .08em .34em; color: var(--amber-soft); overflow-wrap: anywhere; }
+  .browsers { display: grid; gap: .55rem; margin-block-start: 1.2rem; }
+  .browsers div { display: flex; align-items: center; justify-content: space-between; gap: .8rem; border: 1px solid var(--line); border-radius: 11px; padding: .65rem .8rem; background: var(--surface); font-size: .9rem; }
+  .browsers div span:first-child { color: var(--muted-2); }
+  .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--ink-2); padding: 1.1rem; }
+  .panel h3 { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-family: ui-monospace, Menlo, monospace; font-weight: 600; }
+  .panel ul { margin: .7rem 0 0; padding-inline-start: 1.05rem; color: var(--muted-2); font-size: .9rem; }
+  .panel li { margin-block: .5rem; }
+  .panel li b { color: var(--text); font-weight: 650; }
+  .limits { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .6rem; }
+  .limits li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: .3rem 1.2rem; padding: 1rem 0; border-block-start: 1px solid var(--line); }
+  .limits li:last-child { border-block-end: 1px solid var(--line); }
+  .limits li b { font-weight: 650; font-size: .95rem; }
+  .limits li p { color: var(--muted); font-size: .91rem; }
+  .quote { margin-block-start: 1.6rem; padding: 1rem 1.1rem; border-inline-start: 2px solid var(--amber); background: #e8b26a0d; border-radius: 0 10px 10px 0; color: var(--muted-2); font-size: .95rem; }
+  .foot { padding-block: 2rem 2.6rem; border-block-start: 1px solid var(--line); color: var(--muted); font-size: .86rem; display: flex; flex-wrap: wrap; gap: .8rem 2rem; justify-content: space-between; align-items: baseline; }
+  .foot a { color: var(--muted-2); }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; }
+    .evidence { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; }
+    .limits li { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .wrap { width: calc(100% - 1.6rem); }
+    .nav-links a:not(.gh) { display: none; }
+    .wordmark .ar { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="wordmark" href="#top"><span class="mark" aria-hidden="true">A</span>Athar <span class="ar">أثر</span></a>
+    <div class="nav-links">
+      <a href="#does">What it does</a>
+      <a href="#across">Across services</a>
+      <a href="#install">Install</a>
+      <a href="#limits">Limits</a>
+      <a class="gh" href="https://github.com/Bilalmesk/athar">Source <span aria-hidden="true">↗</span></a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero wrap" id="top">
+    <div>
+      <p class="eyebrow">Chrome · Edge · Brave · Netflix · Prime Video</p>
+      <h1>Your place,<br><em>not your account.</em></h1>
+      <p class="lead">Athar remembers where you stopped watching, per episode, in your own browser. Sign in to a different Netflix account and the show carries on where you were. Move to the same episode on Prime Video and it offers you that place, one tap away.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/Bilalmesk/athar">Get it on GitHub <span aria-hidden="true">↗</span></a>
+        <a class="button quiet" href="#install">How to install <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="meta"><b>Extension for the browser player</b><span class="sep">·</span>Loaded unpacked<span class="sep">·</span>Nothing leaves the browser</p>
+    </div>
+
+    <div class="shots">
+      <figure class="hero-shot popup-shot">
+        <img src="assets/popup.png" width="780" height="1640" fetchpriority="high" alt="The Athar popup, version 1.1.0: Player found, three shows, four episodes, one finished, and cards for Seal Team, The Bear and Dune: Part Two. The Seal Team card holds a Netflix position and a Prime Video position for the same episode.">
+      </figure>
+      <p class="caption"><b>Version 1.1.0, the popup at its real size.</b> <b>Player found</b> at the top, a card per episode below it, and <b>Seal Team</b> holding a Netflix place and a Prime Video place for the same episode at once. Sample data, not a real library.</p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="problem">
+    <div class="section-head">
+      <p class="eyebrow">01 · The problem</p>
+      <h2>Netflix remembers per account. You do not watch per account.</h2>
+      <p>If you swap accounts with friends, every one of them has its own idea of where you are. Watch three episodes on yours, then open the same show on a friend's, and Netflix starts you at the beginning of something you have already seen. Your place was never stored anywhere that survives the swap.</p>
+    </div>
+    <div class="grid">
+      <article class="card"><span class="n">WITHOUT</span><h3>Your place stays with the account.</h3><p>Account A knows you are at 12:34 of episode 4. Account B knows nothing, so it starts episode 4 at zero and you skip back through a scene you have watched.</p></article>
+      <article class="card"><span class="n">WITH ATHAR</span><h3>The place lives in the browser.</h3><p>The position is saved against the episode itself, in this browser, so whichever account is signed in underneath, the show opens where you left it.</p></article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="does">
+    <div class="section-head">
+      <p class="eyebrow">02 · What it does</p>
+      <h2>It keeps one thing: where you were.</h2>
+      <p>No account, no profile, no settings to sync. It watches the player, writes down the position, and puts you back. No posters either: a poster is an image fetched from the service's own CDN, and fetching one would quietly break the promise that nothing leaves the browser.</p>
+    </div>
+    <div class="grid">
+      <article class="card"><span class="n">01</span><h3>Saves per episode, per service.</h3><p>Inside one service the key is exact: that service's own episode id, which cannot collide. Two episodes of one show keep separate places, and Netflix's place and Prime's place are kept apart.</p></article>
+      <article class="card"><span class="n">02</span><h3>Puts you back three seconds early.</h3><p>So you do not land on the first line you missed, or the middle of one. It moves the player once per page load and then leaves you alone.</p></article>
+      <article class="card"><span class="n">03</span><h3>A card per episode.</h3><p>The popup lists every saved place as a card, and inside the card, every service you were at for that episode, with its own time. Carry on from any of them, or forget them.</p></article>
+      <article class="card"><span class="n">04</span><h3>Says what it did, and offers a way out.</h3><p><b>Undo</b> puts the player back where it was before Athar touched it. <b>Start over</b> goes to the beginning and forgets that episode's place.</p></article>
+    </div>
+    <figure class="shot wide">
+      <img src="assets/resume.png" width="1000" height="700" loading="lazy" alt="A video player paused at 0:37 of 5:00, with Athar's note in the bottom left reading 'Resumed at 0:37' beside Undo and Start over.">
+      <figcaption><b>The note when it puts you back.</b> <b>Resumed at 0:37</b>, with Undo and Start over beside it, in the bottom left of the player. Shot from version 1.1.0 against the stand-in page bundled in the repository, not against Netflix itself; "Test Show" is that stand-in's data.</figcaption>
+    </figure>
+  </section>
+
+  <section class="section wrap" id="across">
+    <div class="section-head">
+      <p class="eyebrow">03 · Across services</p>
+      <h2>Same show, same episode, different service. It asks.</h2>
+      <p>Between services nothing survives the move except the show's name and the season and episode numbers, so the match is a guess, and it is treated as one: offered with the source named, never taken by itself.</p>
+    </div>
+    <figure class="shot wide">
+      <img src="assets/cross-service.png" width="1000" height="700" loading="lazy" alt="A player page for an episode, with a note in the bottom left reading 'You were at 0:50 on Netflix' and a button saying 'Continue here from there'.">
+      <figcaption><b>You were at 0:50 on Netflix.</b> Opening the same episode on another service offers the place and names where it came from; nothing moves until you tap <b>Continue here from there</b>. One click is a fair price for never landing in the wrong episode.</figcaption>
+    </figure>
+    <div class="grid">
+      <article class="card"><span class="n">THE RULE</span><h3>Season and episode must agree on both sides.</h3><p>Absolute numbering, a split season, or a pilot counted as episode 0 will fail to match rather than match approximately. Failing to offer is a small disappointment; offering the wrong episode is a broken promise.</p></article>
+      <article class="card"><span class="n">THE RULE</span><h3>A place is never overwritten by another service's.</h3><p>Netflix's position and Prime's are separate rows in the same card, and each player restores from its own.</p></article>
+      <article class="card"><span class="n">THE RULE</span><h3>The show name is normalised, carefully.</h3><p>Case, accents, punctuation, a leading "the", a trailing year and language notes in brackets are ignored. A country qualifier, a remake or a translated title is deliberately not merged, because "The Office (US)" and "The Office (UK)" are two shows.</p></article>
+      <article class="card"><span class="n">HONESTLY</span><h3>Prime Video is unverified.</h3><p>Its episode identity is read from the ASIN in the URL and the season and episode numbers in the page title. That has been tested against a stand-in, not against Prime itself. If the real page title does not carry the numbers, Athar refuses the match rather than guessing, and the popup says so.</p></article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="install">
+    <div class="split">
+      <div>
+        <p class="eyebrow">04 · Install</p>
+        <h2>Loaded unpacked, in about a minute.</h2>
+        <p class="section-head" style="margin:0;color:var(--muted-2)">It is not in the Chrome Web Store. You load the folder yourself, which is why the browser will call it a developer extension. That is expected.</p>
+        <ol class="steps">
+          <li><b>Get the code.</b><p>Download the repository as a zip from <a href="https://github.com/Bilalmesk/athar">github.com/Bilalmesk/athar</a>, or clone it, and unzip it somewhere you will not move. If you delete the folder, the extension goes with it.</p></li>
+          <li><b>Open your browser's extensions page.</b><p>The address is different in each browser; see the list on the right.</p></li>
+          <li><b>Turn on Developer mode, then Load unpacked.</b><p>In Chrome and Brave it is a switch in the top right. In Edge it is in the left sidebar.</p></li>
+          <li><b>Pick the folder that holds <code>manifest.json</code>.</b><p>The folder itself, not a file inside it. Athar appears in the list with its switch on and its own icon.</p></li>
+          <li><b>Pin it.</b><p>Click the puzzle-piece icon in the toolbar and pin Athar, then click it to open the popup.</p></li>
+        </ol>
+      </div>
+      <div>
+        <div class="panel">
+          <h3>Extensions page</h3>
+          <div class="browsers">
+            <div><span>Chrome</span><code>chrome://extensions</code></div>
+            <div><span>Edge</span><code>edge://extensions</code></div>
+            <div><span>Brave</span><code>brave://extensions</code></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-block-start:.7rem">
+          <h3>What good looks like</h3>
+          <ul>
+            <li>Athar listed with its switch on, no error badge.</li>
+            <li>The popup opens with version 1.1.0 and <b>Player found</b> on a video page.</li>
+            <li>An empty list of saved places, until you have watched something.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="try">
+    <div class="section-head">
+      <p class="eyebrow">05 · Two minutes</p>
+      <h2>The test is a real account swap.</h2>
+      <p>Everything else is easy to prove. This is the one that matters, and it takes two minutes.</p>
+    </div>
+    <ol class="steps" style="max-inline-size:62ch">
+      <li><b>Play something on Netflix for a minute or two.</b><p>Any episode of any show. Then pause and close the tab.</p></li>
+      <li><b>Open the same episode again.</b><p>It should come back to where you paused, with <code>Resumed at 12:34</code> in the bottom left and Undo and Start over beside it.</p></li>
+      <li><b>Now sign in to a different Netflix account and open that episode.</b><p>It should still come back to your place. If it does, that is the whole point of the thing working.</p></li>
+    </ol>
+    <p class="quote">If something is wrong, open the popup. The player line is the diagnosis: <b>Player found</b> means Athar can see the video; <b>Player not found</b> means the site changed something and the extension needs an update. Tell me the version, that line, and what happened instead.</p>
+  </section>
+
+  <section class="section wrap" id="limits">
+    <div class="section-head">
+      <p class="eyebrow">06 · Limits</p>
+      <h2>What it cannot do, in plain words.</h2>
+      <p>An extension that quietly loses your place is worse than none, so these are stated up front rather than discovered later.</p>
+    </div>
+    <ul class="limits">
+      <li><b>It is browser only.</b><p>No TV app, no phone app, no console. An extension can only see a browser, so if you watch on a TV or in the Netflix app on your phone, Athar cannot see it and cannot follow you there.</p></li>
+      <li><b>Prime Video is not verified.</b><p>It is in the table and it works the same way, but it has been tested against a stand-in page, not against Prime itself. It is offered, never taken automatically, and it refuses rather than guessing when a title carries no season and episode.</p></li>
+      <li><b>Up to five seconds can be lost.</b><p>The position saves every five seconds, and on pause, on seek, and when the page hides. If a tab is killed rather than closed (a crash, or the browser discarding it to save memory), you lose at most those five seconds.</p></li>
+      <li><b>Places are forgotten after 180 days.</b><p>And the newest 400 are kept. A show you have not touched in six months starts fresh; the oldest places fall off first.</p></li>
+      <li><b>The sites change their players from time to time.</b><p>When they do, the popup's player line stops saying <b>Player found</b>. That line is the thing to check when it stops working, and everything Netflix-specific is in one file, <code>src/adapter.js</code>, so the fix is one file.</p></li>
+      <li><b>It will guess wrong eventually.</b><p>That is what Undo and Start over are for. It also refuses to restore while the URL and the player disagree about which episode is on, which is the moment a next-episode swap happens.</p></li>
+      <li><b>No sync, and no other services.</b><p>Places live in this browser profile; a new profile starts empty. Netflix and Prime Video only, until another service has been seen working.</p></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Athar (أثر) is Arabic for a trace, or a mark: the trace of where you were.</p>
+  <p><a href="https://github.com/Bilalmesk/athar">Source on GitHub</a> <span aria-hidden="true">·</span> <a href="https://github.com/Bilalmesk/athar#readme">README</a></p>
+</footer>
+</body>
+</html>
