@@ -61,7 +61,6 @@
   .eyebrow::before { content: ""; inline-size: 1.6rem; block-size: 1px; background: var(--amber); opacity: .7; }
   h1 { margin-block: .9rem; font-size: clamp(2.3rem, 4.6vw, 3.9rem); line-height: 1.03; letter-spacing: -.045em; text-wrap: balance; font-weight: 750; }
   h1 em { font-style: normal; color: var(--amber); }
-  h1 .line { display: block; }
   .lead { color: var(--muted-2); font-size: clamp(1rem, 1.5vw, 1.13rem); max-inline-size: 46ch; }
   .meta { margin-block-start: 1.2rem; font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .35rem .55rem; align-items: center; }
   .meta b { color: var(--muted-2); font-weight: 600; }
@@ -88,8 +87,6 @@
   .evidence { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 1.4rem; margin-block-start: 1.5rem; align-items: center; }
   .minihead { font-size: 1.06rem; letter-spacing: -.01em; margin-block-end: .45rem; }
   .wide { margin-block-start: 1.1rem; }
-  .swiper { display: block; }
-  .swipe { display: none; color: var(--amber); }
 
   .section { padding-block: clamp(2.6rem, 6vw, 4.8rem); border-block-start: 1px solid var(--line); }
   .section-head { max-inline-size: 64ch; }
@@ -123,21 +120,28 @@
   .quote { margin-block-start: 1.6rem; padding: 1rem 1.1rem; border-inline-start: 2px solid var(--amber); background: #e8b26a0d; border-radius: 0 10px 10px 0; color: var(--muted-2); font-size: .95rem; }
   .foot { padding-block: 2rem 2.6rem; border-block-start: 1px solid var(--line); color: var(--muted); font-size: .86rem; display: flex; flex-wrap: wrap; gap: .8rem 2rem; justify-content: space-between; align-items: baseline; }
   .foot a { color: var(--muted-2); }
+  .ptable { inline-size: 100%; border-collapse: collapse; margin-block-start: 1.5rem; font-size: .92rem; }
+  .ptable caption { text-align: start; color: var(--muted); font-size: .82rem; padding-block-end: .7rem; }
+  .ptable th { text-align: start; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: .5rem .7rem .55rem; border-block-end: 1px solid var(--line); }
+  .ptable td { padding: .62rem .7rem; border-block-end: 1px solid var(--line); color: var(--muted-2); vertical-align: top; }
+  .ptable tr:last-child td { border-block-end: 0; }
+  .ptable td:first-child { color: var(--text); white-space: nowrap; }
+  .ptable code { font-size: .84em; }
+  .ptable .st { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .ptable .st.verified { color: var(--amber); border-color: #e8b26a66; background: #e8b26a10; }
+  .ptable .st.experimental { color: var(--muted-2); }
+  .ptable .why { color: var(--muted); font-size: .86rem; }
+  .ptable tr.off td { color: var(--muted); }
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; }
     .evidence { grid-template-columns: 1fr; }
     .split { grid-template-columns: 1fr; }
     .limits li { grid-template-columns: 1fr; }
   }
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     .wrap { width: calc(100% - 1.6rem); }
-    .nav-links { gap: .85rem; }
-    .nav-links a[href="#does"], .nav-links a[href="#across"] { display: none; }
-    .nav-links a { font-size: .84rem; }
+    .nav-links a:not(.gh) { display: none; }
     .wordmark .ar { display: none; }
-    .swiper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .swiper img { inline-size: auto; max-inline-size: none; }
-    .swipe { display: inline; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -147,10 +151,11 @@
 
 <header class="top">
   <nav class="wrap nav" aria-label="Main">
-    <a class="wordmark" href="#top"><span class="mark" aria-hidden="true">A</span>Athar <span class="ar" lang="ar">أثر</span></a>
+    <a class="wordmark" href="#top"><span class="mark" aria-hidden="true">A</span>Athar <span class="ar">أثر</span></a>
     <div class="nav-links">
       <a href="#does">What it does</a>
       <a href="#across">Across services</a>
+      <a href="#platforms">Platforms</a>
       <a href="#install">Install</a>
       <a href="#limits">Limits</a>
       <a class="gh" href="https://github.com/Bilalmesk/athar">Source <span aria-hidden="true">↗</span></a>
@@ -162,7 +167,7 @@
   <section class="hero wrap" id="top">
     <div>
       <p class="eyebrow">Chrome · Edge · Brave · Netflix · Prime Video</p>
-      <h1>Your place, <span class="line"><em>not your account.</em></span></h1>
+      <h1>Your place,<br><em>not your account.</em></h1>
       <p class="lead">Athar remembers where you stopped watching, per episode, in your own browser. Sign in to a different Netflix account and the show carries on where you were. Move to the same episode on Prime Video and it offers you that place, one tap away.</p>
       <div class="actions">
         <a class="button primary" href="https://github.com/Bilalmesk/athar">Get it on GitHub <span aria-hidden="true">↗</span></a>
@@ -173,9 +178,9 @@
 
     <div class="shots">
       <figure class="hero-shot popup-shot">
-        <img src="assets/popup.png" width="780" height="1640" fetchpriority="high" alt="The Athar popup, version 1.1.0: Player found, three shows, four episodes, one finished, and cards for Seal Team, The Bear and Dune: Part Two. The Seal Team card holds a Netflix position and a Prime Video position for the same episode.">
+        <img src="assets/popup.png" width="780" height="1640" fetchpriority="high" alt="The Athar popup, version 1.2.1: Player found, three shows, four episodes, one finished, and cards for Seal Team, The Bear and Dune: Part Two. The Seal Team card holds a Netflix position and a Prime Video position for the same episode.">
       </figure>
-      <p class="caption"><b>Version 1.1.0, the popup at its real size.</b> <b>Player found</b> at the top, a card per episode below it, and <b>Seal Team</b> holding a Netflix place and a Prime Video place for the same episode at once. Sample data, not a real library.</p>
+      <p class="caption"><b>Version 1.2.1, the popup at its real size.</b> <b>Player found</b> at the top, a card per episode below it, and <b>Seal Team</b> holding a Netflix place and a Prime Video place for the same episode at once. Sample data, not a real library.</p>
     </div>
   </section>
 
@@ -204,8 +209,8 @@
       <article class="card"><span class="n">04</span><h3>Says what it did, and offers a way out.</h3><p><b>Undo</b> puts the player back where it was before Athar touched it. <b>Start over</b> goes to the beginning and forgets that episode's place.</p></article>
     </div>
     <figure class="shot wide">
-      <div class="swiper"><img src="assets/resume.png" width="1000" height="700" loading="lazy" alt="A video player paused at 0:37 of 5:00, with Athar's note in the bottom left reading 'Resumed at 0:37' beside Undo and Start over."></div>
-      <figcaption><span class="swipe">Swipe the picture to see all of it. </span><b>The note when it puts you back.</b> <b>Resumed at 0:37</b>, with Undo and Start over beside it, in the bottom left of the player. Shot from version 1.1.0 against the stand-in page bundled in the repository, not against Netflix itself; "Test Show" is that stand-in's data.</figcaption>
+      <img src="assets/resume.png" width="1000" height="700" loading="lazy" alt="A video player paused at 0:37 of 5:00, with Athar's note in the bottom left reading 'Resumed at 0:37' beside Undo and Start over.">
+      <figcaption><b>The note when it puts you back.</b> <b>Resumed at 0:37</b>, with Undo and Start over beside it, in the bottom left of the player. Shot from version 1.1.0 against the stand-in page bundled in the repository, not against Netflix itself; "Test Show" is that stand-in's data.</figcaption>
     </figure>
   </section>
 
@@ -216,8 +221,8 @@
       <p>Between services nothing survives the move except the show's name and the season and episode numbers, so the match is a guess, and it is treated as one: offered with the source named, never taken by itself.</p>
     </div>
     <figure class="shot wide">
-      <div class="swiper"><img src="assets/cross-service.png" width="1000" height="700" loading="lazy" alt="A player page for an episode, with a note in the bottom left reading 'You were at 0:50 on Netflix' and a button saying 'Continue here from there'."></div>
-      <figcaption><span class="swipe">Swipe the picture to see all of it. </span><b>You were at 0:50 on Netflix.</b> Opening the same episode on another service offers the place and names where it came from; nothing moves until you tap <b>Continue here from there</b>. One click is a fair price for never landing in the wrong episode.</figcaption>
+      <img src="assets/cross-service.png" width="1000" height="700" loading="lazy" alt="A player page for an episode, with a note in the bottom left reading 'You were at 0:50 on Netflix' and a button saying 'Continue here from there'.">
+      <figcaption><b>You were at 0:50 on Netflix.</b> Opening the same episode on another service offers the place and names where it came from; nothing moves until you tap <b>Continue here from there</b>. One click is a fair price for never landing in the wrong episode.</figcaption>
     </figure>
     <div class="grid">
       <article class="card"><span class="n">THE RULE</span><h3>Season and episode must agree on both sides.</h3><p>Absolute numbering, a split season, or a pilot counted as episode 0 will fail to match rather than match approximately. Failing to offer is a small disappointment; offering the wrong episode is a broken promise.</p></article>
@@ -227,10 +232,47 @@
     </div>
   </section>
 
+  <section class="section wrap" id="platforms">
+    <div class="section-head">
+      <p class="eyebrow">04 · Platforms</p>
+      <h2>Fourteen services, and one of them proven.</h2>
+      <p>A service is <b>verified</b> when its real player has been loaded and a real episode identified off it. Everything else is <b>experimental</b>: written from the service's URL shape, not yet proven by anyone. An experimental adapter writes nothing it has not identified, and the popup says which is which. The moment someone reports one working it stops being called experimental, and this table and the popup change together.</p>
+    </div>
+    <table class="ptable">
+      <caption>Every service Athar claims, and what each one is worth tonight.</caption>
+      <thead>
+        <tr><th scope="col">Service</th><th scope="col">Status</th><th scope="col">Episode identity</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Netflix</td><td><span class="st verified">verified</span></td><td><code>/watch/&lt;digits&gt;</code></td></tr>
+        <tr><td>Prime Video</td><td><span class="st experimental">experimental</span></td><td><code>the ASIN in /detail/&lt;ASIN&gt;</code></td></tr>
+        <tr><td>Disney+</td><td><span class="st experimental">experimental</span></td><td><code>the id in /video/&lt;id&gt;</code></td></tr>
+        <tr><td>Max</td><td><span class="st experimental">experimental</span></td><td><code>the id in /video/watch/&lt;id&gt;</code></td></tr>
+        <tr><td>Hulu</td><td><span class="st experimental">experimental</span></td><td><code>the id in /watch/&lt;id&gt;</code></td></tr>
+        <tr><td>Apple TV+</td><td><span class="st experimental">experimental</span></td><td><code>the umc.cmc. id in the URL</code></td></tr>
+        <tr><td>Paramount+</td><td><span class="st experimental">experimental</span></td><td><code>the id in /shows/video/&lt;id&gt;</code></td></tr>
+        <tr><td>Peacock</td><td><span class="st experimental">experimental</span></td><td><code>the id in /playback/vod/&lt;id&gt;</code></td></tr>
+        <tr><td>Crunchyroll</td><td><span class="st experimental">experimental</span></td><td><code>the id in /watch/&lt;id&gt;</code></td></tr>
+        <tr><td>Tubi</td><td><span class="st experimental">experimental</span></td><td><code>the id in /movies/&lt;id&gt;</code></td></tr>
+        <tr><td>Shahid</td><td><span class="st experimental">experimental</span></td><td><code>the id in /episode/&lt;id&gt;</code></td></tr>
+        <tr><td>HiAnime</td><td><span class="st experimental">experimental</span></td><td><code>the id in /watch/&lt;id&gt;</code></td></tr>
+        <tr><td>Filmzie</td><td><span class="st experimental">experimental</span></td><td><code>the id in /movie/&lt;id&gt;</code></td></tr>
+        <tr><td>Brocoflix</td><td><span class="st experimental">experimental</span></td><td><code>the id in /movie/&lt;id&gt;</code></td></tr>
+        <tr class="off"><td>Plex</td><td><span class="st">not supported</span></td><td class="why">the player URL lives in the fragment (<code>#!</code>), so the episode id is not in the path</td></tr>
+        <tr class="off"><td>OSN+</td><td><span class="st">not supported</span></td><td class="why">episode URL shape unconfirmed; a matcher that never fires is worse than none</td></tr>
+        <tr class="off"><td>Starzplay</td><td><span class="st">not supported</span></td><td class="why">episode URL shape unconfirmed, same reason</td></tr>
+      </tbody>
+    </table>
+    <div class="grid">
+      <article class="card"><span class="n">WHY IT MATTERS</span><h3>An id is an identity; a title is a display string.</h3><p>Every adapter reads its episode id from the URL, never from the page title, because the whole feature rests on identity. Where a service has no id in the path that Athar can trust, it is listed as not supported rather than shipped with a matcher that would never fire.</p></article>
+      <article class="card"><span class="n">HONESTLY</span><h3>Thirteen of the fourteen are guesses.</h3><p>Each one is a considered guess at a URL shape, and the only evidence any of them will ever have is someone opening an episode on it. That is what experimental means here, and the popup says the same word.</p></article>
+    </div>
+  </section>
+
   <section class="section wrap" id="install">
     <div class="split">
       <div>
-        <p class="eyebrow">04 · Install</p>
+        <p class="eyebrow">05 · Install</p>
         <h2>Loaded unpacked, in about a minute.</h2>
         <p class="section-head" style="margin:0;color:var(--muted-2)">It is not in the Chrome Web Store. You load the folder yourself, which is why the browser will call it a developer extension. That is expected.</p>
         <ol class="steps">
@@ -254,7 +296,7 @@
           <h3>What good looks like</h3>
           <ul>
             <li>Athar listed with its switch on, no error badge.</li>
-            <li>The popup opens with version 1.1.0 and <b>Player found</b> on a video page.</li>
+            <li>The popup opens with version 1.2.1 and <b>Player found</b> on a video page.</li>
             <li>An empty list of saved places, until you have watched something.</li>
           </ul>
         </div>
@@ -264,7 +306,7 @@
 
   <section class="section wrap" id="try">
     <div class="section-head">
-      <p class="eyebrow">05 · Two minutes</p>
+      <p class="eyebrow">06 · Two minutes</p>
       <h2>The test is a real account swap.</h2>
       <p>Everything else is easy to prove. This is the one that matters, and it takes two minutes.</p>
     </div>
@@ -278,24 +320,24 @@
 
   <section class="section wrap" id="limits">
     <div class="section-head">
-      <p class="eyebrow">06 · Limits</p>
+      <p class="eyebrow">07 · Limits</p>
       <h2>What it cannot do, in plain words.</h2>
       <p>An extension that quietly loses your place is worse than none, so these are stated up front rather than discovered later.</p>
     </div>
     <ul class="limits">
       <li><b>It is browser only.</b><p>No TV app, no phone app, no console. An extension can only see a browser, so if you watch on a TV or in the Netflix app on your phone, Athar cannot see it and cannot follow you there.</p></li>
-      <li><b>Prime Video is not verified.</b><p>It is in the table and it works the same way, but it has been tested against a stand-in page, not against Prime itself. It is offered, never taken automatically, and it refuses rather than guessing when a title carries no season and episode.</p></li>
+      <li><b>Thirteen of the fourteen services are not verified.</b><p>Prime Video's identity, for example, is read from the ASIN in the URL and the season and episode numbers in the page title, and that has been tested against a stand-in, not against Prime itself. Every experimental adapter refuses rather than guessing when a title carries no season and episode, and the popup says <b>Cannot identify this episode yet</b> rather than staying quiet.</p></li>
       <li><b>Up to five seconds can be lost.</b><p>The position saves every five seconds, and on pause, on seek, and when the page hides. If a tab is killed rather than closed (a crash, or the browser discarding it to save memory), you lose at most those five seconds.</p></li>
       <li><b>Places are forgotten after 180 days.</b><p>And the newest 400 are kept. A show you have not touched in six months starts fresh; the oldest places fall off first.</p></li>
       <li><b>The sites change their players from time to time.</b><p>When they do, the popup's player line stops saying <b>Player found</b>. That line is the thing to check when it stops working, and everything Netflix-specific is in one file, <code>src/adapter.js</code>, so the fix is one file.</p></li>
       <li><b>It will guess wrong eventually.</b><p>That is what Undo and Start over are for. It also refuses to restore while the URL and the player disagree about which episode is on, which is the moment a next-episode swap happens.</p></li>
-      <li><b>No sync, and no other services.</b><p>Places live in this browser profile; a new profile starts empty. Netflix and Prime Video only, until another service has been seen working.</p></li>
+      <li><b>No sync between devices.</b><p>Places live in this browser profile; a new profile starts empty. Across services the place moves as a question, never by itself, and only when the show name, the season and the episode all agree.</p></li>
     </ul>
   </section>
 </main>
 
 <footer class="wrap foot">
-  <p>Athar (<span lang="ar">أثر</span>) is Arabic for a trace, or a mark: the trace of where you were.</p>
+  <p>Athar (أثر) is Arabic for a trace, or a mark: the trace of where you were.</p>
   <p><a href="https://github.com/Bilalmesk/athar">Source on GitHub</a> <span aria-hidden="true">·</span> <a href="https://github.com/Bilalmesk/athar#readme">README</a></p>
 </footer>
 </body>
