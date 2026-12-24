@@ -8,12 +8,31 @@ const { chromium } = require('playwright-core');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 const { createHttpsServer } = require('./server');
 
+const CERT_DIR = path.join(__dirname, '.cert');
 const EXT = '/tmp/athar-ext-popup';
 const PROFILE = '/tmp/athar-profile-popup';
 const SHOTS = '/downloads';
 const results = [];
+
+// The fixture is a real https origin pretending to be netflix.com, so it needs
+// a certificate. It is made here when it is missing and never committed: the
+// directory is in .gitignore, and a private key in a public repository is not
+// something a later commit can take back.
+function ensureCert() {
+  fs.mkdirSync(CERT_DIR, { recursive: true });
+  const key = path.join(CERT_DIR, 'key.pem');
+  const cert = path.join(CERT_DIR, 'cert.pem');
+  if (fs.existsSync(key) && fs.existsSync(cert)) return;
+  execFileSync('openssl', [
+    'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
+    '-keyout', key, '-out', cert, '-days', '2',
+    '-subj', '/CN=www.netflix.com',
+    '-addext', 'subjectAltName=DNS:www.netflix.com'
+  ], { stdio: 'ignore' });
+}
 
 function check(name, ok, detail) {
   results.push({ name, ok, detail });
@@ -70,6 +89,7 @@ async function cards(page) {
     filter: (s) => !s.includes('node_modules') && !s.includes('.cert') && !s.includes('shots.js') });
   fs.rmSync(PROFILE, { recursive: true, force: true });
 
+  ensureCert();
   const server = createHttpsServer('./test/.cert');
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const port = server.address().port;
