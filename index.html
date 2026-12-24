@@ -56,6 +56,7 @@
   .nav-links a { color: var(--muted-2); text-decoration: none; font-size: .9rem; }
   .nav-links a:hover { color: var(--text); text-decoration: underline; }
   .nav-links .gh { color: var(--amber); }
+  .nav-links a .sm { display: none; }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: clamp(2rem, 4.5vw, 3.4rem); align-items: center; padding-block: clamp(2.6rem, 7vw, 5.2rem) clamp(2.4rem, 6vw, 4.4rem); }
   .eyebrow { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--amber); display: flex; align-items: center; gap: .5rem; }
   .eyebrow::before { content: ""; inline-size: 1.6rem; block-size: 1px; background: var(--amber); opacity: .7; }
@@ -132,6 +133,10 @@
   .ptable .st.experimental { color: var(--muted-2); }
   .ptable .why { color: var(--muted); font-size: .86rem; }
   .ptable tr.off td { color: var(--muted); }
+  /* A long identity string must be allowed to wrap on a phone, or the table
+     itself becomes the thing that makes the page scroll sideways. */
+  .ptable code { overflow-wrap: anywhere; }
+  .ptable td, .ptable th { overflow-wrap: anywhere; }
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; }
     .evidence { grid-template-columns: 1fr; }
@@ -143,6 +148,34 @@
     .nav-links a:not(.gh) { display: none; }
     .wordmark .ar { display: none; }
   }
+  @media (max-width: 560px) {
+    /* A 1000px screenshot shrunk to a phone is unreadable. Let the two wide
+       figures keep a legible width and scroll sideways instead, with the caption
+       pinned to the left so it stays readable while the image moves. */
+    .shot.wide { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .shot.wide img { inline-size: 640px; max-inline-size: none; }
+    .shot.wide figcaption { inline-size: 100%; position: sticky; inset-inline-start: 0; }
+
+    /* The bar keeps four section links and the source link, in short labels. */
+    .nav { min-height: 56px; }
+    .nav-links { gap: .55rem; }
+    .nav-links a:not(.gh) { display: inline; font-size: .82rem; }
+    .nav-links a.limits { display: none; }
+    .nav-links a .lg { display: none; }
+    .nav-links a .sm { display: inline; }
+  }
+  @media (max-width: 420px) {
+    /* The narrowest phones: the same four links, tighter, so nothing is pushed
+       off the bar and the brand still fits beside them. */
+    .nav-links { gap: .45rem; }
+    .nav-links a:not(.gh) { font-size: .76rem; }
+    .wordmark { font-size: 1.02rem; gap: .45rem; }
+  }
+  @media (max-width: 380px) {
+    /* Below this the four links and the brand cannot share one line; the mark
+       carries the brand on its own. */
+    .wordmark .wm { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
@@ -151,13 +184,13 @@
 
 <header class="top">
   <nav class="wrap nav" aria-label="Main">
-    <a class="wordmark" href="#top"><span class="mark" aria-hidden="true">A</span>Athar <span class="ar">أثر</span></a>
+    <a class="wordmark" href="#top"><span class="mark" aria-hidden="true">A</span><span class="wm">Athar</span> <span class="ar" lang="ar">أثر</span></a>
     <div class="nav-links">
-      <a href="#does">What it does</a>
-      <a href="#across">Across services</a>
+      <a href="#does"><span class="lg">What it does</span><span class="sm">Does</span></a>
+      <a href="#across"><span class="lg">Across services</span><span class="sm">Across</span></a>
       <a href="#platforms">Platforms</a>
       <a href="#install">Install</a>
-      <a href="#limits">Limits</a>
+      <a class="limits" href="#limits">Limits</a>
       <a class="gh" href="https://github.com/Bilalmesk/athar">Source <span aria-hidden="true">↗</span></a>
     </div>
   </nav>
@@ -167,7 +200,7 @@
   <section class="hero wrap" id="top">
     <div>
       <p class="eyebrow">Chrome · Edge · Brave · Netflix · Prime Video</p>
-      <h1>Your place,<br><em>not your account.</em></h1>
+      <h1>Your place,<br> <em>not your account.</em></h1>
       <p class="lead">Athar remembers where you stopped watching, per episode, in your own browser. Sign in to a different Netflix account and the show carries on where you were. Move to the same episode on Prime Video and it offers you that place, one tap away.</p>
       <div class="actions">
         <a class="button primary" href="https://github.com/Bilalmesk/athar">Get it on GitHub <span aria-hidden="true">↗</span></a>
@@ -337,7 +370,7 @@
 </main>
 
 <footer class="wrap foot">
-  <p>Athar (أثر) is Arabic for a trace, or a mark: the trace of where you were.</p>
+  <p>Athar (<span lang="ar">أثر</span>) is Arabic for a trace, or a mark: the trace of where you were.</p>
   <p><a href="https://github.com/Bilalmesk/athar">Source on GitHub</a> <span aria-hidden="true">·</span> <a href="https://github.com/Bilalmesk/athar#readme">README</a></p>
 </footer>
 </body>
