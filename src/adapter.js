@@ -211,6 +211,41 @@
     };
   }
 
+  // The next episode's id, when the page is offering one. Netflix's player puts
+  // a "next episode" control in front of the viewer as an episode ends, and the
+  // id behind it is the only offline way to know what comes next before Athar
+  // has ever seen that episode.
+  //
+  // Read by what the control says, not by a class name: the text has to mention
+  // a next episode. If the control also carries an S/E marker it is returned
+  // with the id, and the caller requires it to match the episode after this one
+  // before using it. No marker, no use: a wrong next episode is the same failure
+  // as a wrong resume.
+  function nextEpisodeFromPage() {
+    try {
+      const anchors = document.querySelectorAll('a[href*="/watch/"]');
+      for (let i = 0; i < anchors.length; i++) {
+        const a = anchors[i];
+        const href = a.getAttribute('href') || '';
+        const m = /\/watch\/(\d+)/.exec(href);
+        if (!m) continue;
+        const text = ((a.getAttribute('aria-label') || '') + ' ' + (a.textContent || ''))
+          .replace(/\s+/g, ' ').trim();
+        if (!/next episode|next up|play next/i.test(text)) continue;
+        return { videoId: m[1], label: cleanNextLabel(text) };
+      }
+    } catch (e) { /* the page is allowed to be mid-render */ }
+    return null;
+  }
+
+  function cleanNextLabel(text) {
+    const t = String(text || '')
+      .replace(/next episode|next up|play next/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return t.length > 70 ? t.slice(0, 70).trim() : t;
+  }
+
   function probe() {
     const p = currentSession();
     const v = videoElement();
@@ -233,6 +268,7 @@
       currentTime: v && isFinite(v.currentTime) ? v.currentTime : 0,
       paused: v ? v.paused : true,
       seeking: v ? v.seeking : false,
+      next: nextEpisodeFromPage(),
       metadata: {
         title: meta.title || dom.title || '',
         epLabel: epLabel,

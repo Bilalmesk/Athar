@@ -13,6 +13,9 @@ never as a jump.
 
 It runs in Chrome, Edge and Brave. Nothing leaves the browser.
 
+It also knows what comes next: finish an episode and the card offers the next one, by
+name, when Athar can name it without guessing.
+
 ## What it does
 
 - Watches the player on `netflix.com/watch/...` and saves the position against the
@@ -70,19 +73,38 @@ episode numbers, so the match is a **guess** and is handled as one:
 
 ### Services
 
-| Service | Positions | Restoring on the same service | Carrying over from another service |
-| --- | --- | --- | --- |
-| Netflix | yes | yes, automatic | yes |
-| Prime Video | yes | yes, automatic | yes |
+Every service is one entry in `src/services.js`: a host matcher, the path patterns that
+carry a per-episode id, and a title reader. Nothing in the store, the popup or the
+content script is per-service, so adding one touches one file.
 
-Prime Video's episode identity is read from the ASIN in the URL and the season and
-episode numbers in the page title. **That has been tested against a stand-in, not
-against Prime itself.** If the real page title does not carry season and episode,
-Athar refuses the cross-service match rather than guessing, and the popup says so.
+**Verified** means the real player has been loaded and a real episode identity read off
+it. **Experimental** means the adapter is written from the service's URL shape and has
+not been proven by anyone yet: it writes nothing it has not identified, and the popup
+says which is which. The moment someone reports one working it stops being called
+experimental, and the popup and this table change together.
 
-No other service is claimed here. Adding one means one entry in `src/services.js` and,
-if it needs the player's internals, one branch in `src/adapter.js` - and it should not
-be added until it has been seen working.
+| Service | Status | Episode identity |
+| --- | --- | --- |
+| Netflix | **verified** | `/watch/<digits>` |
+| Prime Video | experimental | the ASIN in `/detail/<ASIN>` |
+| Disney+ | experimental | the id in `/video/<id>` |
+| Max | experimental | the id in `/video/watch/<id>` |
+| Hulu | experimental | the id in `/watch/<id>` |
+| Apple TV+ | experimental | the `umc.cmc.` id in the URL |
+| Paramount+ | experimental | the id in `/shows/video/<id>` |
+| Peacock | experimental | the id in `/playback/vod/<id>` |
+| Crunchyroll | experimental | the id in `/watch/<id>` |
+| Tubi | experimental | the id in `/movies/<id>` |
+| Shahid | experimental | the id in `/episode/<id>` |
+| HiAnime | experimental | the id in `/watch/<id>` |
+| Filmzie | experimental | the id in `/movie/<id>` |
+| Brocoflix | experimental | the id in `/movie/<id>` |
+| Plex | **not supported** | the player URL lives in the fragment, so the id is not readable |
+| OSN+ | not supported | episode URL shape unconfirmed; a matcher that never fires is worse than none |
+| Starzplay | not supported | episode URL shape unconfirmed, same reason |
+
+On a service it claims but cannot identify, Athar writes nothing and the popup says
+`Cannot identify this episode yet` rather than staying quiet.
 
 ## Install it unpacked
 
@@ -144,6 +166,11 @@ the wrong episode is worse than no extension.
 - While the URL says one episode and the player says another - the moment a "next
   episode" swap happens - it saves nothing and restores nothing.
 - The popup shows the version, the player state, and a working Carry on link.
+- **Episode progression:** a finished episode stays in the list, says what is next by
+  number and name, and opens the next episode; with no evidence of a next episode it
+  says `Finished` and offers nothing; the last episode of a season reads
+  `Season N finished` when the data shows a later season, and never points at an episode
+  that does not exist.
 - **Across services:** with a position saved on Netflix, opening the same show and
   episode on a second service offers it with the source named, does **not** move that
   player by itself, and carries it over on one tap.
@@ -167,6 +194,19 @@ the wrong episode is worse than no extension.
   time. If Netflix drops it the link still opens the right episode, and Athar restores
   the position itself once the page is playing, so it degrades to "correct, one second
   later" rather than breaking.
+
+## What comes next in a show
+
+Athar never guesses the next episode. It knows one only from two offline sources:
+
+1. an episode of the same show and season that it has already saved, which means you
+   have been there and it knows that episode's id and name;
+2. an id the page offered while you were watching, and only when the control that
+   offered it also named the episode and the number was exactly the one after this one.
+
+With neither, the card says `Finished` and stops. `Season N finished` appears only when
+the saved data shows a later season of the same show, which is evidence; without it,
+Athar does not claim to know that a season has ended.
 
 ## What will break, and when
 
@@ -211,7 +251,8 @@ so two episodes of one show can never overwrite each other.
 ## Files
 
 - `icons/` - the mark: a play triangle with the trace behind it, at 16, 32, 48 and 128.
-- `src/services.js` - which services are known, and how each names an episode.
+- `src/services.js` - which services are known, how each names an episode, and whether
+  it is verified or experimental.
 - `src/adapter.js` - everything Netflix-specific: finding the player, the episode id, the
   names, and seeking. The only file that should need changing when Netflix moves.
 - `src/content.js` - when to ask, when to save, when to move the player.
@@ -219,8 +260,6 @@ so two episodes of one show can never overwrite each other.
 - `src/store.js` - the saved positions, in local storage, one key.
 - `src/ui.js` - the note on the page, in a shadow root so Netflix's CSS cannot touch it.
 - `src/popup.*` - the popup: version, player state, saved places.
-- `index.html` and `assets/` - the page at https://bilalmesk.github.io/athar/ and its screenshots.
-  Not part of the extension; the browser ignores them when you load the folder unpacked.
 - `test/unit.test.js` - the decisions, tested in Node.
 - `test/browser.test.js` - the whole extension in a real browser against a stand-in page.
 

@@ -290,3 +290,66 @@ test('the popup knows which host it is on', () => {
   assert.equal(policy.describeStatus({ ts: now, mode: 'watching', url: 'https://www.primevideo.com/detail/B0' },
     'https://www.primevideo.com/detail/B0', now).text, 'Player found');
 });
+
+test('the next episode comes from an episode Athar has seen, not from arithmetic', () => {
+  const now = 1800000000000;
+  const mk = (v, s2, e, t) => policy.mergeEntry(null, {
+    service: 'netflix', videoId: v, time: t, duration: 2520,
+    showTitle: 'Seal Team', season: s2, episode: e, epLabel: 'S' + s2 + ':E' + e + ' Name', isEpisode: true, now
+  });
+  const e4 = mk('100', 2, 4, 2500);
+  const e5 = mk('101', 2, 5, 300);
+  const entries = {}; [e4, e5].forEach(x => { entries[x.key] = x; });
+
+  const next = policy.nextEpisodeFor(entries, e4);
+  assert.equal(next.videoId, '101');
+  assert.equal(next.season, 2);
+  assert.equal(next.episode, 5);
+  assert.equal(next.knownFrom, 'saved');
+});
+
+test('with no evidence of the next episode it says nothing rather than inventing one', () => {
+  const now = 1800000000000;
+  const e10 = policy.mergeEntry(null, {
+    service: 'netflix', videoId: '300', time: 2500, duration: 2520,
+    showTitle: 'Seal Team', season: 2, episode: 10, isEpisode: true, now
+  });
+  const entries = {}; entries[e10.key] = e10;
+  assert.equal(policy.nextEpisodeFor(entries, e10), null);
+  // A movie has no episode order at all.
+  const film = policy.mergeEntry(null, { service: 'netflix', videoId: '9', time: 100, duration: 6000, showTitle: 'Dune', now });
+  assert.equal(policy.nextEpisodeFor({}, film), null);
+});
+
+test('a next id the page offered is only used when it names the right episode', () => {
+  const now = 1800000000000;
+  const base = {
+    service: 'netflix', videoId: '100', time: 2500, duration: 2520,
+    showTitle: 'Seal Team', season: 2, episode: 4, isEpisode: true, now
+  };
+  const withNext = policy.mergeEntry(null, Object.assign({}, base, {
+    nextVideoId: '101', nextLabel: 'S2:E5 The Next One'
+  }));
+  const entries = {}; entries[withNext.key] = withNext;
+  const next = policy.nextEpisodeFor(entries, withNext);
+  assert.equal(next.videoId, '101');
+  assert.equal(next.episode, 5);
+  assert.equal(next.knownFrom, 'page');
+});
+
+test('a season reads as finished only when the data shows a later season', () => {
+  const now = 1800000000000;
+  const mk = (v, s2, e) => policy.mergeEntry(null, {
+    service: 'netflix', videoId: v, time: 2500, duration: 2520,
+    showTitle: 'Seal Team', season: s2, episode: e, isEpisode: true, now
+  });
+  const e4 = mk('100', 2, 4), e5 = mk('101', 2, 5), s3 = mk('200', 3, 1);
+  const withNext = {}; [e4, e5, s3].forEach(x => { withNext[x.key] = x; });
+  assert.equal(policy.seasonNote(withNext, e4), null);
+
+  const lastOfSeason = {}; [e4, s3].forEach(x => { lastOfSeason[x.key] = x; });
+  assert.equal(policy.seasonNote(lastOfSeason, e4), 'Season 2 finished');
+
+  const noLaterSeason = {}; noLaterSeason[e4.key] = e4;
+  assert.equal(policy.seasonNote(noLaterSeason, e4), null);
+});

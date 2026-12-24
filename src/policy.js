@@ -130,6 +130,8 @@
       isEpisode: typeof v.isEpisode === 'boolean' ? v.isEpisode
         : (typeof p.isEpisode === 'boolean' ? p.isEpisode
           : (isNum(v.season) && isNum(v.episode))),
+      nextVideoId: v.nextVideoId || p.nextVideoId || null,
+      nextLabel: v.nextLabel || p.nextLabel || '',
       createdAt: p.createdAt || (v.now || Date.now()),
       updatedAt: v.now || Date.now()
     };
@@ -174,6 +176,81 @@
       out[e.key || entryKey(e.service || 'netflix', e.videoId)] = e;
     }
     return out;
+  }
+
+
+  /* --------------------------------------------------- episode order ---- */
+
+  // What comes after this episode. Two sources only, both offline:
+  //  1. an episode of the same show and season that Athar has already saved,
+  //     which means he has been there and we know its id and name;
+  //  2. an id the page itself offered while he was watching ("next episode"),
+  //     captured by the adapter at save time.
+  // If neither exists, the answer is nothing. It never fills the gap with a
+  // guessed episode number, because a link to an episode that does not exist is
+  // worse than no link at all.
+  function nextEpisodeFor(entries, entry) {
+    if (!entry || !isNum(entry.season) || !isNum(entry.episode)) return null;
+    const norm = entry.normShow || normalizeShowTitle(entry.showTitle || '');
+    if (!norm) return null;
+
+    const all = Object.keys(entries || {}).map(function (k) { return entries[k]; }).filter(Boolean);
+    const sameShow = all.filter(function (e) {
+      return (e.normShow || normalizeShowTitle(e.showTitle || '')) === norm;
+    });
+
+    const seen = sameShow.filter(function (e) {
+      return e.season === entry.season && e.episode === entry.episode + 1;
+    }).sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); })[0];
+
+    if (seen) {
+      return {
+        videoId: seen.videoId,
+        service: seen.service,
+        season: seen.season,
+        episode: seen.episode,
+        label: seen.epLabel || '',
+        time: isNum(seen.time) ? seen.time : 0,
+        duration: isNum(seen.duration) ? seen.duration : 0,
+        knownFrom: 'saved'
+      };
+    }
+
+    if (entry.nextVideoId) {
+      return {
+        videoId: entry.nextVideoId,
+        service: entry.service,
+        season: entry.season,
+        episode: entry.episode + 1,
+        label: entry.nextLabel || '',
+        time: 0,
+        duration: 0,
+        knownFrom: 'page'
+      };
+    }
+
+    return null;
+  }
+
+  // True only when the stored data shows a later season of the same show, which
+  // is evidence that this one is behind him. Without that evidence it says
+  // nothing: "last of the season" is not something a browser can know offline.
+  function seasonNote(entries, entry) {
+    if (!entry || !isNum(entry.season)) return null;
+    const norm = entry.normShow || normalizeShowTitle(entry.showTitle || '');
+    if (!norm) return null;
+    const sameShow = Object.keys(entries || {}).map(function (k) { return entries[k]; }).filter(function (e) {
+      return e && (e.normShow || normalizeShowTitle(e.showTitle || '')) === norm;
+    });
+    // Only the last episode we know of in that season, not every finished one.
+    const laterInSeason = sameShow.filter(function (e) {
+      return e.season === entry.season && isNum(e.episode) && e.episode > entry.episode;
+    });
+    if (laterInSeason.length) return null;
+    const laterSeason = sameShow.filter(function (e) {
+      return isNum(e.season) && e.season > entry.season;
+    });
+    return laterSeason.length ? 'Season ' + entry.season + ' finished' : null;
   }
 
   /**
@@ -433,6 +510,11 @@
       return { kind: 'bad', text: 'Athar cannot reach the player',
         hint: 'Netflix has changed how its player is reachable. Quote this line when reporting a break.' };
     }
+    if (status.mode === 'unidentified') {
+      return { kind: 'warn', text: 'Cannot identify this episode yet',
+        hint: 'Athar is on ' + (status.serviceLabel || 'this service') +
+          ' but could not read an episode id from the page, so it is saving nothing here rather than guessing.' };
+    }
     if (status.mode === 'not-a-watch-page') {
       return { kind: 'idle', text: 'Not playing anything',
         hint: 'Athar only works on a Netflix watch page.' };
@@ -455,6 +537,8 @@
     describeStatus: describeStatus,
     entryKey: entryKey,
     migrateEntries: migrateEntries,
+    nextEpisodeFor: nextEpisodeFor,
+    seasonNote: seasonNote,
     groupForPopup: groupForPopup,
     statsFor: statsFor,
     normalizeShowTitle: normalizeShowTitle,

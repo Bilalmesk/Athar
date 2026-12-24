@@ -176,6 +176,7 @@
       titleId: titleId(),
       adapterOk: state.adapterOk,
       service: service ? service.id : null,
+      serviceLabel: service ? service.label : null,
       videoId: state.videoId,
       restorePhase: state.restore.phase
     }, extra || {});
@@ -373,6 +374,23 @@
     // for this same episode. mergeEntry keeps an old label over a blank one.
     const cached = state.meta.videoId === probe.movieId ? state.meta.metadata : null;
     const meta = probe.metadata || cached || {};
+
+    // A next episode id is only kept when the control that offered it also said
+    // which episode it is, and that number is exactly the one after this one.
+    // Otherwise it is dropped: a link to the wrong episode is the same failure
+    // as resuming in the wrong episode.
+    let nextVideoId = null;
+    let nextLabel = '';
+    const nx = probe.next;
+    if (nx && nx.videoId && nx.videoId !== probe.movieId &&
+        isNum(meta.season) && isNum(meta.episode)) {
+      const m = /S\s*(\d+)\s*[:\s]*E\s*(\d+)/i.exec(nx.label || '');
+      if (m && Number(m[1]) === Number(meta.season) && Number(m[2]) === Number(meta.episode) + 1) {
+        nextVideoId = nx.videoId;
+        nextLabel = String(nx.label || '').replace(/^S\s*\d+\s*[:\s]*E\s*\d+\s*/i, '').trim();
+      }
+    }
+
     store.put({
       key: entryKeyFor(probe.movieId),
       service: service ? service.id : 'netflix',
@@ -384,6 +402,8 @@
       season: meta.season,
       episode: meta.episode,
       isEpisode: !!meta.isEpisode,
+      nextVideoId: nextVideoId || undefined,
+      nextLabel: nextLabel || undefined,
       now: Date.now()
     }, policy.mergeEntry).catch(function () {});
   }
@@ -418,7 +438,16 @@
     const urlId = watchId();
     if (!urlId) {
       if (titleId()) titlePageScan(false);
-      else if (state.adapterOk !== false) writeStatus({ mode: 'not-a-watch-page' });
+      else if (service && !service.bridge && service.status !== 'unsupported') {
+        // A service Athar claims, on a page it cannot name an episode on. It
+        // writes nothing here, and the popup says so rather than staying quiet.
+        const v = domVideo();
+        if (v && v.duration > 0) {
+          writeStatus({ mode: 'unidentified', serviceLabel: service.label });
+        } else if (state.adapterOk !== false) {
+          writeStatus({ mode: 'not-a-watch-page' });
+        }
+      } else if (state.adapterOk !== false) writeStatus({ mode: 'not-a-watch-page' });
       return;
     }
 

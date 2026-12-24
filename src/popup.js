@@ -53,6 +53,12 @@
 
   /* --------------------------------------------------------------- card */
 
+  function urlFor(service, videoId, time) {
+    if (service === 'prime') return 'https://www.primevideo.com/detail/' + videoId;
+    const t = Math.max(0, Math.floor((time || 0) - policy.DEFAULTS.rewindSec));
+    return 'https://www.netflix.com/watch/' + videoId + (t > 0 ? '?t=' + t : '');
+  }
+
   function watchUrl(entry) {
     if (entry.service === 'prime') {
       return 'https://www.primevideo.com/detail/' + entry.videoId;
@@ -63,8 +69,31 @@
       '?t=' + Math.max(0, Math.floor(entry.time - policy.DEFAULTS.rewindSec));
   }
 
+  function nextTitle(next) {
+    const num = 'S' + next.season + ' E' + next.episode;
+    const name = String(next.label || '')
+      .replace(/^S\s*\d+\s*[:\s]*E\s*\d+\s*/i, '')
+      .trim();
+    return name ? num + ' \u00b7 ' + name : num;
+  }
+
+  // When the next episode already has a position of its own, say where he is in
+  // it, so the finished card and that episode's own card read as one story
+  // rather than two entries competing for the same tap.
+  function nextLine(next) {
+    const base = nextTitle(next);
+    if (next.knownFrom === 'saved' && next.time > 0) {
+      return base + ' \u00b7 ' + policy.formatTime(next.time) + ' in';
+    }
+    return base;
+  }
+
   function card(group) {
     const c = el('div', 'card');
+    const lead = group.lead;
+    const next = lead.finished ? policy.nextEpisodeFor(entries, lead) : null;
+    const note = lead.finished ? policy.seasonNote(entries, lead) : null;
+    if (lead.finished) c.classList.add('done');
 
     const top = el('div', 'top');
     top.appendChild(el('div', 'show', group.showTitle || 'Untitled'));
@@ -94,10 +123,26 @@
     });
     c.appendChild(svcs);
 
+    if (lead.finished) {
+      const line = el('div', 'nextline');
+      if (next) {
+        line.textContent = 'Next: ' + nextLine(next);
+      } else {
+        line.textContent = note ? note : 'Finished';
+      }
+      c.appendChild(line);
+    }
+
     const actions = el('div', 'actions');
-    if (!group.lead.finished) {
-      const a = el('a', null, group.serviceCount > 1 ? 'Carry on \u00b7 ' + services.labelOf(group.lead.service) : 'Carry on');
-      a.href = watchUrl(group.lead);
+    if (next) {
+      const a = el('a', null, 'Open ' + nextTitle(next));
+      a.href = urlFor(next.service, next.videoId, next.time || 0);
+      a.target = '_blank';
+      a.rel = 'noreferrer';
+      actions.appendChild(a);
+    } else if (!lead.finished) {
+      const a = el('a', null, group.serviceCount > 1 ? 'Carry on \u00b7 ' + services.labelOf(lead.service) : 'Carry on');
+      a.href = watchUrl(lead);
       a.target = '_blank';
       a.rel = 'noreferrer';
       actions.appendChild(a);
@@ -144,6 +189,31 @@
       (groups.length !== n ? ' \u00b7 ' + groups.length + ' cards' : '');
   }
 
+  // The platform list, with each service's honest status. A service is
+  // "verified" only when its real player has been loaded and a real episode
+  // identified off it; everything else says so.
+  function renderPlatforms() {
+    const list = $('platList');
+    list.textContent = '';
+    const all = services.all;
+    const verified = all.filter(s => s.status === 'verified').length;
+    const experimental = all.filter(s => s.status === 'experimental').length;
+    const unsupported = all.filter(s => s.status === 'unsupported').length;
+    $('platSummary').textContent = 'Platforms \u00b7 ' + verified + ' verified, ' +
+      experimental + ' experimental' + (unsupported ? ', ' + unsupported + ' not supported' : '');
+
+    all.forEach(function (s) {
+      const row = el('div', 'plat ' + s.status);
+      row.appendChild(el('span', null, s.label));
+      if (s.status === 'unsupported' && s.reason) {
+        row.appendChild(el('span', 'why', s.reason));
+      }
+      row.appendChild(el('span', 'tag',
+        s.status === 'verified' ? 'verified' : s.status === 'experimental' ? 'experimental' : 'not supported'));
+      list.appendChild(row);
+    });
+  }
+
   function load() {
     return store.readAll().then(function (doc) {
       entries = doc.entries || {};
@@ -178,6 +248,7 @@
       });
     });
 
+    renderPlatforms();
     load();
   }
 

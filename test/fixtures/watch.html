@@ -15,6 +15,7 @@
 <div id="player">
   <div data-uia="video-title"><h4><span id="showName">Test Show</span><span id="epLabel">E4 The Episode</span></h4></div>
   <video id="v" src="/media/clip.webm" preload="auto" playsinline controls></video>
+  <div id="nextWrap"><a id="nextEp" href="/watch/81000003"><span>Next Episode</span> <span id="nextLabel"></span></a></div>
 </div>
 <script>
   // ---------------------------------------------------------------------
@@ -38,6 +39,10 @@
   };
   window.__nfReady = false;
   document.getElementById('epLabel').textContent = 'E' + epNumber + ' The Episode';
+  // The next-episode control, with the episode it points at spelled out, which
+  // is what Athar requires before it will keep the id.
+  document.getElementById('nextEp').setAttribute('href', '/watch/' + (81000000 + epNumber + 1));
+  document.getElementById('nextLabel').textContent = 'S3:E' + (epNumber + 1) + ' The Next One';
 
   function progressKey() { return 'nf-progress:' + account + ':' + window.__nf.movieId; }
 

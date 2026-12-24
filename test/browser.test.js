@@ -138,6 +138,9 @@ async function clickInToast(page, label) {
     e ? e.showTitle + ' / ' + e.epLabel : '');
   check('records season and episode numbers', !!e && e.season === 3 && e.episode === 4,
     e ? 'S' + e.season + ':E' + e.episode : '');
+  check('records the next episode the page offered',
+    !!e && e.nextVideoId === '81000005' && /Next One/.test(e.nextLabel || ''),
+    e ? (e.nextVideoId + ' / ' + e.nextLabel) : 'none');
   check('says the player was found', st['athar.status.v1'] && st['athar.status.v1'].mode === 'watching',
     st['athar.status.v1'] && st['athar.status.v1'].mode);
 

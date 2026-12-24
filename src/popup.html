@@ -83,6 +83,9 @@
   .svc.prime i { background: var(--pv); }
   .svc b { font-weight: 600; }
   .svc span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .card.done { opacity: .9; }
+  .card.done .show { color: #cfcfcf; }
+  .card .nextline { color: var(--muted); font-size: 11px; margin-top: 8px; }
   .card .actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
   .card .actions a, .card .actions button {
     font: inherit; font-size: 11px; border-radius: 7px; padding: 4px 10px; cursor: pointer; text-decoration: none;
@@ -92,6 +95,18 @@
   .card .actions a:hover, .card .actions button:hover { filter: brightness(1.25); }
   .card .actions .spacer { flex: 1 1 auto; }
 
+  .platforms { margin: 6px 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  .platforms summary { cursor: pointer; padding: 9px 12px; font-size: 11.5px; color: var(--muted); list-style: none; }
+  .platforms summary::-webkit-details-marker { display: none; }
+  .platforms summary::after { content: '\2304'; float: right; color: var(--dim); }
+  .platforms[open] summary::after { content: '\2303'; }
+  .platList { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .plat { display: flex; align-items: baseline; gap: 8px; font-size: 11.5px; }
+  .plat .tag { margin-left: auto; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
+  .plat.verified .tag { color: #8ee6ad; border-color: rgba(53,196,106,.45); }
+  .plat.experimental .tag { color: #e6c46a; border-color: rgba(224,168,0,.4); }
+  .plat.unsupported { color: var(--dim); }
+  .plat .why { color: var(--dim); font-size: 10px; }
   .empty { color: var(--muted); font-size: 12px; text-align: center; padding: 22px 10px; }
   footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 14px; color: var(--dim); font-size: 10.5px; }
   footer button { font: inherit; font-size: 10.5px; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 0; }
@@ -130,6 +145,11 @@
   </div>
 
   <div class="list" id="list"></div>
+
+  <details class="platforms" id="platforms">
+    <summary><span id="platSummary">Platforms</span></summary>
+    <div class="platList" id="platList"></div>
+  </details>
 
   <footer>
     <span id="count"></span>

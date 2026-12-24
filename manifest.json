@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Athar",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "description": "Keeps your place in a show, per episode, in this browser. Carry on when the account, or the service, changes.",
   "minimum_chrome_version": "111",
   "permissions": [
@@ -10,7 +10,24 @@
   "host_permissions": [
     "https://www.netflix.com/*",
     "https://www.primevideo.com/*",
-    "https://www.amazon.com/gp/video/*"
+    "https://www.amazon.com/gp/video/*",
+    "https://www.disneyplus.com/*",
+    "https://play.max.com/*",
+    "https://www.max.com/*",
+    "https://play.hbomax.com/*",
+    "https://www.hbomax.com/*",
+    "https://www.hulu.com/*",
+    "https://tv.apple.com/*",
+    "https://www.paramountplus.com/*",
+    "https://www.peacocktv.com/*",
+    "https://www.crunchyroll.com/*",
+    "https://tubitv.com/*",
+    "https://www.tubitv.com/*",
+    "https://shahid.mbc.net/*",
+    "https://www.hianime.to/*",
+    "https://filmzie.com/*",
+    "https://www.filmzie.com/*",
+    "https://brocoflix.lat/*"
   ],
   "content_scripts": [
     {
@@ -28,7 +45,24 @@
       "matches": [
         "https://www.netflix.com/*",
         "https://www.primevideo.com/*",
-        "https://www.amazon.com/gp/video/*"
+        "https://www.amazon.com/gp/video/*",
+        "https://www.disneyplus.com/*",
+        "https://play.max.com/*",
+        "https://www.max.com/*",
+        "https://play.hbomax.com/*",
+        "https://www.hbomax.com/*",
+        "https://www.hulu.com/*",
+        "https://tv.apple.com/*",
+        "https://www.paramountplus.com/*",
+        "https://www.peacocktv.com/*",
+        "https://www.crunchyroll.com/*",
+        "https://tubitv.com/*",
+        "https://www.tubitv.com/*",
+        "https://shahid.mbc.net/*",
+        "https://www.hianime.to/*",
+        "https://filmzie.com/*",
+        "https://www.filmzie.com/*",
+        "https://brocoflix.lat/*"
       ],
       "js": [
         "src/policy.js",
