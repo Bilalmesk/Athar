@@ -118,7 +118,8 @@
       chip.appendChild(el('b', null, services.labelOf(s.service)));
       const where = policy.formatTime(s.time) +
         (s.duration ? ' / ' + policy.formatTime(s.duration) : '');
-      chip.appendChild(el('span', null, where + (s.finished ? ' \u00b7 finished' : '')));
+      const status = s.finished && (group.isEpisode || !lead.finished) ? ' · finished' : '';
+      chip.appendChild(el('span', null, where + status));
       svcs.appendChild(chip);
     });
     c.appendChild(svcs);

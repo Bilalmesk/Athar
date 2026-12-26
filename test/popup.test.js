@@ -155,10 +155,12 @@ async function cards(page) {
       showTitle: 'Dune: Part Two', season: null, episode: null, isEpisode: false, normShow: 'dune part two', epLabel: '' })
   } });
   list = await cards(page);
-  check('a finished film just says finished',
-    list.length === 1 && /Finished/.test(list[0].text) && list[0].links.length === 0,
+  const finishedMentions = list[0] ? list[0].text.toLowerCase().split('finished').length - 1 : 0;
+  check('a finished film says finished once and offers no next episode',
+    list.length === 1 && finishedMentions === 1 && list[0].links.length === 0,
     list[0] ? list[0].text.slice(0, 100) : 'no card');
 
+  await page.screenshot({ path: path.join(SHOTS, 'athar-finished-film.png') });
   /* ---- the platform list -------------------------------------------- */
   await seed(WITH_NEXT);
   await page.evaluate(() => { document.getElementById('platforms').open = true; });
