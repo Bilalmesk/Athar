@@ -268,8 +268,8 @@
   <section class="section wrap" id="platforms">
     <div class="section-head">
       <p class="eyebrow">04 · Platforms</p>
-      <h2>Fourteen services, and one of them proven.</h2>
-      <p>A service is <b>verified</b> when its real player has been loaded and a real episode identified off it. Everything else is <b>experimental</b>: written from the service's URL shape, not yet proven by anyone. An experimental adapter writes nothing it has not identified, and the popup says which is which. The moment someone reports one working it stops being called experimental, and this table and the popup change together.</p>
+      <h2>The table lists seventeen services: one verified, thirteen experimental, three not supported.</h2>
+      <p>A service is <b>verified</b> when its real player has been loaded and a real episode identified off it. Everything else is either experimental or not supported: thirteen entries are experimental; three are not supported. An experimental adapter writes nothing it has not identified, and the popup says which is which. The moment someone reports one working it stops being called experimental, and this table and the popup change together.</p>
     </div>
     <table class="ptable">
       <caption>Every service Athar claims, and what each one is worth tonight.</caption>
@@ -298,7 +298,7 @@
     </table>
     <div class="grid">
       <article class="card"><span class="n">WHY IT MATTERS</span><h3>An id is an identity; a title is a display string.</h3><p>Every adapter reads its episode id from the URL, never from the page title, because the whole feature rests on identity. Where a service has no id in the path that Athar can trust, it is listed as not supported rather than shipped with a matcher that would never fire.</p></article>
-      <article class="card"><span class="n">HONESTLY</span><h3>Thirteen of the fourteen are guesses.</h3><p>Each one is a considered guess at a URL shape, and the only evidence any of them will ever have is someone opening an episode on it. That is what experimental means here, and the popup says the same word.</p></article>
+      <article class="card"><span class="n">HONESTLY</span><h3>Thirteen entries are experimental; three are not supported.</h3><p>Each experimental entry is a considered guess at a URL shape, and the only evidence any of them will ever have is someone opening an episode on it. That is what experimental means here, and the popup says the same word.</p></article>
     </div>
   </section>
 
@@ -359,7 +359,7 @@
     </div>
     <ul class="limits">
       <li><b>It is browser only.</b><p>No TV app, no phone app, no console. An extension can only see a browser, so if you watch on a TV or in the Netflix app on your phone, Athar cannot see it and cannot follow you there.</p></li>
-      <li><b>Thirteen of the fourteen services are not verified.</b><p>Prime Video's identity, for example, is read from the ASIN in the URL and the season and episode numbers in the page title, and that has been tested against a stand-in, not against Prime itself. Every experimental adapter refuses rather than guessing when a title carries no season and episode, and the popup says <b>Cannot identify this episode yet</b> rather than staying quiet.</p></li>
+      <li><b>Thirteen entries are experimental; three are not supported.</b><p>Prime Video's identity, for example, is read from the ASIN in the URL and the season and episode numbers in the page title, and that has been tested against a stand-in, not against Prime itself. Every experimental adapter refuses rather than guessing when a title carries no season and episode, and the popup says <b>Cannot identify this episode yet</b> rather than staying quiet.</p></li>
       <li><b>Up to five seconds can be lost.</b><p>The position saves every five seconds, and on pause, on seek, and when the page hides. If a tab is killed rather than closed (a crash, or the browser discarding it to save memory), you lose at most those five seconds.</p></li>
       <li><b>Places are forgotten after 180 days.</b><p>And the newest 400 are kept. A show you have not touched in six months starts fresh; the oldest places fall off first.</p></li>
       <li><b>The sites change their players from time to time.</b><p>When they do, the popup's player line stops saying <b>Player found</b>. That line is the thing to check when it stops working, and everything Netflix-specific is in one file, <code>src/adapter.js</code>, so the fix is one file.</p></li>
